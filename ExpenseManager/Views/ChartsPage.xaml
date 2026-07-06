@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ExpenseManager.ViewModels"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="ExpenseManager.Views.ChartsPage"
+             x:DataType="vm:ChartsViewModel"
+             Title="Charts"
+>
+
+    <ContentPage.Resources>
+        <toolkit:InvertedBoolConverter x:Key="InvertedBoolConverter" />
+    </ContentPage.Resources>
+
+    <ScrollView Orientation="Both">
+        <Grid>
+            <VerticalStackLayout Padding="20,16" Spacing="10"
+                                 MaximumWidthRequest="1100"
+                                 MinimumWidthRequest="700"
+                                 HorizontalOptions="Center">
+
+            <!-- Header -->
+            <Border BackgroundColor="{StaticResource Primary}"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 16">
+                <Grid ColumnDefinitions="Auto,*" Padding="16,14" ColumnSpacing="12">
+                    <Label Grid.Column="0"
+                           Text="←"
+                           FontSize="20"
+                           TextColor="White"
+                           VerticalOptions="Center">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding GoBackCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                        <Label Text="Charts"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="White" />
+                        <Label Text="Your spending insights"
+                               FontSize="13"
+                               TextColor="#BBDEFB" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <ActivityIndicator IsRunning="{Binding IsLoading}"
+                               IsVisible="{Binding IsLoading}"
+                               HorizontalOptions="Center"
+                               Margin="0,8" />
+
+            <!-- Expenses by Category -->
+            <Border Style="{StaticResource CardBorder}"
+                    Padding="16">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="EXPENSES BY CATEGORY"
+                           Style="{StaticResource SectionHeader}"
+                           Margin="0,0,0,4" />
+
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding ExpensesByCategory}"
+                                         IsVisible="{Binding HasExpenseData}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CategoryBarItem">
+                                <VerticalStackLayout Spacing="5" Margin="0,6,0,0">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Label Text="{Binding Name}"
+                                               FontSize="13"
+                                               TextColor="White" />
+                                        <Label Grid.Column="1"
+                                               Text="{Binding AmountText}"
+                                               FontSize="13"
+                                               TextColor="#909090" />
+                                    </Grid>
+                                    <ProgressBar Progress="{Binding Fraction}"
+                                                 ProgressColor="{Binding BarColor}"
+                                                 HeightRequest="6" />
+                                </VerticalStackLayout>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <Label Text="No expense data available."
+                           IsVisible="{Binding HasExpenseData, Converter={StaticResource InvertedBoolConverter}}"
+                           HorizontalOptions="Center"
+                           TextColor="#909090"
+                           FontSize="13" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Monthly Net -->
+            <Border Style="{StaticResource CardBorder}"
+                    Padding="16">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="MONTHLY NET — LAST 6 MONTHS"
+                           Style="{StaticResource SectionHeader}"
+                           Margin="0,0,0,4" />
+
+                    <FlexLayout JustifyContent="SpaceEvenly"
+                                Wrap="Wrap"
+                                BindableLayout.ItemsSource="{Binding MonthlyNetItems}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:MonthNetItem">
+                                <Border BackgroundColor="{Binding CardBackground}"
+                                        Stroke="Transparent"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 8"
+                                        Padding="14,10"
+                                        Margin="3,3">
+                                    <VerticalStackLayout Spacing="4">
+                                        <Label Text="{Binding Month}"
+                                               FontSize="12"
+                                               TextColor="#909090"
+                                               HorizontalOptions="Center" />
+                                        <Label Text="{Binding NetText}"
+                                               FontSize="14"
+                                               FontAttributes="Bold"
+                                               TextColor="{Binding AmountColor}"
+                                               HorizontalOptions="Center" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Balance -->
+            <Border Style="{StaticResource CardBorder}"
+                    Padding="16">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="BALANCE"
+                           Style="{StaticResource SectionHeader}"
+                           Margin="0,0,0,4" />
+
+                    <VerticalStackLayout Spacing="6"
+                                         IsVisible="{Binding HasBalanceData}">
+                        <Label Text="Current Balance"
+                               FontSize="12"
+                               TextColor="#909090" />
+                        <Label Text="{Binding CurrentBalanceText}"
+                               FontSize="32"
+                               FontAttributes="Bold"
+                               TextColor="White" />
+                        <Label Text="{Binding BalanceChangeText}"
+                               FontSize="13"
+                               TextColor="{Binding BalanceChangeColor}" />
+                    </VerticalStackLayout>
+
+                    <Label Text="No transaction data available."
+                           IsVisible="{Binding HasBalanceData, Converter={StaticResource InvertedBoolConverter}}"
+                           HorizontalOptions="Center"
+                           TextColor="#909090"
+                           FontSize="13" />
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+        </Grid>
+    </ScrollView>
+
+</ContentPage>

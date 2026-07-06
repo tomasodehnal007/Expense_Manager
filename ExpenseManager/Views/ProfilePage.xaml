@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ExpenseManager.ViewModels"
+             xmlns:helpers="clr-namespace:ExpenseManager.Helpers"
+             x:Class="ExpenseManager.Views.ProfilePage"
+             x:DataType="vm:ProfileViewModel"
+             Title="Profile"
+>
+
+    <ScrollView Orientation="Both">
+        <Grid>
+            <VerticalStackLayout Padding="20,16"
+                                 Spacing="10"
+                                 MaximumWidthRequest="1100"
+                                 MinimumWidthRequest="700"
+                                 HorizontalOptions="Center">
+
+            <!-- Header -->
+            <Border BackgroundColor="{StaticResource Primary}"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 16">
+                <Grid ColumnDefinitions="Auto,*,Auto" Padding="16,14" ColumnSpacing="12">
+                    <Label Grid.Column="0"
+                           Text="←"
+                           FontSize="20"
+                           TextColor="White"
+                           VerticalOptions="Center">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding GoBackCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                        <Label Text="{Binding CurrentUsername}"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="White" />
+                        <Label Text="{Binding CurrentEmail}"
+                               FontSize="13"
+                               TextColor="#BBDEFB" />
+                    </VerticalStackLayout>
+                    <StackLayout Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalOptions="Center">
+                        <ActivityIndicator IsRunning="{Binding IsLoading}"
+                                           IsVisible="{Binding IsLoading}"
+                                           Color="White"
+                                           HeightRequest="20"
+                                           WidthRequest="20" />
+                        <Label Text="Logout"
+                               TextColor="#BBDEFB"
+                               FontSize="13"
+                               TextDecorations="Underline"
+                               VerticalOptions="Center"
+                               Margin="0,0,10,0">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding LogoutCommand}" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </StackLayout>
+                </Grid>
+            </Border>
+
+            <!-- Two-column layout -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+
+                <!-- Left column: Account Info + Phone -->
+                <VerticalStackLayout Grid.Column="0" Spacing="10">
+
+                    <!-- Account Info -->
+                    <Border Style="{StaticResource CardBorder}">
+                        <VerticalStackLayout Padding="16" Spacing="8">
+                            <Label Text="ACCOUNT INFO"
+                                   Style="{StaticResource SectionHeader}" />
+
+                            <Label Text="Username"
+                                   FontSize="12"
+                                   TextColor="#909090"
+                                   Margin="0,4,0,0" />
+                            <Border Style="{StaticResource InputBorder}">
+                                <Entry x:Name="EntryNewUsername"
+                                       Placeholder="{Binding CurrentUsername}"
+                                       Text="{Binding NewUsername}"
+                                       IsSpellCheckEnabled="False"
+                                       IsTextPredictionEnabled="False" />
+                            </Border>
+
+                            <Label Text="Email"
+                                   FontSize="12"
+                                   TextColor="#909090"
+                                   Margin="0,6,0,0" />
+                            <Border Style="{StaticResource InputBorder}">
+                                <Entry x:Name="EntryNewEmail"
+                                       Placeholder="{Binding CurrentEmail}"
+                                       Text="{Binding NewEmail}"
+                                       Keyboard="Email"
+                                       IsSpellCheckEnabled="False"
+                                       IsTextPredictionEnabled="False" />
+                            </Border>
+
+                            <Label Text="{Binding ErrorMessage}"
+                                   TextColor="#FF5252"
+                                   FontSize="13"
+                                   IsVisible="{Binding HasAccountError}" />
+                            <Label Text="{Binding SuccessMessage}"
+                                   TextColor="#4CAF50"
+                                   FontSize="13"
+                                   IsVisible="{Binding HasAccountSuccess}" />
+                            <Button Text="Save Account"
+                                    Command="{Binding SaveAccountCommand}"
+                                    HorizontalOptions="Fill" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Phone -->
+                    <Border Style="{StaticResource CardBorder}">
+                        <VerticalStackLayout Padding="16" Spacing="8">
+                            <Label Text="PHONE (OPTIONAL)"
+                                   Style="{StaticResource SectionHeader}" />
+                            <Border Style="{StaticResource InputBorder}">
+                                <Entry x:Name="EntryNewPhone"
+                                       Placeholder="{Binding CurrentPhone}"
+                                       Text="{Binding NewPhone}"
+                                       Keyboard="Telephone">
+                                    <Entry.Behaviors>
+                                        <helpers:PhoneFormattingBehavior />
+                                    </Entry.Behaviors>
+                                </Entry>
+                            </Border>
+                            <Label Text="{Binding ErrorMessage}"
+                                   TextColor="#FF5252"
+                                   FontSize="13"
+                                   IsVisible="{Binding HasPhoneError}" />
+                            <Label Text="{Binding SuccessMessage}"
+                                   TextColor="#4CAF50"
+                                   FontSize="13"
+                                   IsVisible="{Binding HasPhoneSuccess}" />
+                            <Button Text="Save Phone"
+                                    Command="{Binding SavePhoneCommand}"
+                                    HorizontalOptions="Fill" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                </VerticalStackLayout>
+
+                <!-- Right column: Password + Danger Zone -->
+                <VerticalStackLayout Grid.Column="1" Spacing="10">
+
+                    <!-- Password -->
+                    <Border Style="{StaticResource CardBorder}">
+                        <VerticalStackLayout Padding="16" Spacing="8">
+                            <Label Text="PASSWORD"
+                                   Style="{StaticResource SectionHeader}" />
+                            <Border Style="{StaticResource InputBorder}">
+                                <Entry x:Name="EntryCurrentPassword"
+                                       Placeholder="Current password"
+                                       Text="{Binding CurrentPassword}"
+                                       IsPassword="True" />
+                            </Border>
+                            <Border Style="{StaticResource InputBorder}">
+                                <Entry x:Name="EntryNewPassword"
+                                       Placeholder="New password (min. 8 characters)"
+                                       Text="{Binding NewPassword}"
+                                       IsPassword="True" />
+                            </Border>
+                            <Border Style="{StaticResource InputBorder}">
+                                <Entry x:Name="EntryConfirmPassword"
+                                       Placeholder="Confirm new password"
+                                       Text="{Binding ConfirmPassword}"
+                                       IsPassword="True" />
+                            </Border>
+                            <Label Text="{Binding ErrorMessage}"
+                                   TextColor="#FF5252"
+                                   FontSize="13"
+                                   IsVisible="{Binding HasPasswordError}" />
+                            <Label Text="{Binding SuccessMessage}"
+                                   TextColor="#4CAF50"
+                                   FontSize="13"
+                                   IsVisible="{Binding HasPasswordSuccess}" />
+                            <Button Text="Save Password"
+                                    Command="{Binding SavePasswordCommand}"
+                                    HorizontalOptions="Fill" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Danger Zone -->
+                    <Border Style="{StaticResource CardBorder}"
+                            Stroke="#C62828">
+                        <VerticalStackLayout Padding="16" Spacing="8">
+                            <Label Text="DANGER ZONE"
+                                   Style="{StaticResource SectionHeader}"
+                                   TextColor="#FF5252" />
+                            <Button Text="Delete Account"
+                                    Command="{Binding DeleteAccountCommand}"
+                                    Style="{StaticResource DangerOutlineButton}"
+                                    HorizontalOptions="Fill" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                </VerticalStackLayout>
+            </Grid>
+
+        </VerticalStackLayout>
+        </Grid>
+    </ScrollView>
+
+</ContentPage>

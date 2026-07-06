@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ExpenseManager.ViewModels"
+             xmlns:models="clr-namespace:ExpenseManager.Models"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="ExpenseManager.Views.CategoriesPage"
+             x:DataType="vm:CategoriesViewModel"
+             Title="Categories">
+
+    <ContentPage.Resources>
+        <toolkit:InvertedBoolConverter x:Key="InvertedBoolConverter" />
+    </ContentPage.Resources>
+
+    <ScrollView Orientation="Both">
+        <Grid>
+            <VerticalStackLayout Padding="20,16" Spacing="10"
+                                 MaximumWidthRequest="1100"
+                                 MinimumWidthRequest="700"
+                                 HorizontalOptions="Center">
+
+            <!-- Header -->
+            <Border BackgroundColor="{StaticResource Primary}"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 16">
+                <Grid ColumnDefinitions="Auto,*" Padding="16,14" ColumnSpacing="12">
+                    <Label Grid.Column="0"
+                           Text="←"
+                           FontSize="20"
+                           TextColor="White"
+                           VerticalOptions="Center">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding GoBackCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                        <Label Text="Categories"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               TextColor="White" />
+                        <Label Text="Manage your categories"
+                               FontSize="13"
+                               TextColor="#BBDEFB" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <ActivityIndicator IsRunning="{Binding IsLoading}"
+                               IsVisible="{Binding IsLoading}"
+                               HorizontalOptions="Center" />
+
+            <!-- Side-by-side layout -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" VerticalOptions="FillAndExpand">
+
+                <!-- Left: category list -->
+                <VerticalStackLayout Grid.Column="0" Spacing="8">
+                    <Label Text="No categories found."
+                           HorizontalOptions="Center"
+                           TextColor="#909090"
+                           IsVisible="{Binding HasNoCategories}" />
+
+                    <Border Style="{StaticResource CardBorder}"
+                            Padding="16"
+                            IsVisible="{Binding HasNoCategories, Converter={StaticResource InvertedBoolConverter}}">
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Categories}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:Category">
+                                    <Grid ColumnDefinitions="*,Auto"
+                                          Padding="0,10"
+                                          ColumnSpacing="12">
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CategoriesViewModel}}, Path=SelectCategoryCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        </Grid.GestureRecognizers>
+                                        <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                                            <Label Text="{Binding Name}"
+                                                   FontSize="14"
+                                                   FontAttributes="Bold" />
+                                            <Label Text="Default"
+                                                   FontSize="11"
+                                                   Opacity="0.5"
+                                                   IsVisible="{Binding IsDefault}" />
+                                        </VerticalStackLayout>
+                                        <Button Grid.Column="1"
+                                                Text="Delete"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CategoriesViewModel}}, Path=DeleteCategoryCommand}"
+                                                CommandParameter="{Binding .}"
+                                                Style="{StaticResource DestructiveButton}"
+                                                VerticalOptions="Center">
+                                            <Button.Triggers>
+                                                <MultiTrigger TargetType="Button">
+                                                    <MultiTrigger.Conditions>
+                                                        <BindingCondition Binding="{Binding IsDefault}" Value="True" />
+                                                        <BindingCondition Binding="{Binding Source={RelativeSource AncestorType={x:Type vm:CategoriesViewModel}}, Path=IsAdmin}" Value="False" />
+                                                    </MultiTrigger.Conditions>
+                                                    <Setter Property="IsVisible" Value="False" />
+                                                </MultiTrigger>
+                                            </Button.Triggers>
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Right: form -->
+                <Border Grid.Column="1"
+                        Style="{StaticResource CardBorder}"
+                        Padding="16"
+                        VerticalOptions="Start">
+                    <VerticalStackLayout Spacing="12">
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Grid.Column="0"
+                                   Text="{Binding FormTitle}"
+                                   FontSize="15"
+                                   FontAttributes="Bold"
+                                   TextColor="White"
+                                   VerticalOptions="Center" />
+                            <Button Grid.Column="1"
+                                    Text="+ New"
+                                    Command="{Binding NewCategoryCommand}"
+                                    IsVisible="{Binding IsEditMode}"
+                                    FontSize="12"
+                                    Padding="10,4"
+                                    HeightRequest="32"
+                                    VerticalOptions="Center" />
+                        </Grid>
+
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="NAME"
+                                   Style="{StaticResource SectionHeader}" />
+                            <Border Style="{StaticResource InputBorder}">
+                                <Entry Text="{Binding FormName}"
+                                       Placeholder="Category name" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <Grid ColumnDefinitions="Auto,*"
+                              ColumnSpacing="12"
+                              IsVisible="{Binding IsAdmin}">
+                            <CheckBox IsChecked="{Binding FormIsDefault}" />
+                            <Label Grid.Column="1"
+                                   Text="Default category (visible to all users)"
+                                   VerticalOptions="Center" />
+                        </Grid>
+
+                        <Label Text="{Binding FormErrorMessage}"
+                               TextColor="#FF5252"
+                               IsVisible="{Binding FormHasError}"
+                               FontSize="13" />
+
+                        <Button Text="Save"
+                                Command="{Binding SaveFormCommand}"
+                                HorizontalOptions="Fill" />
+
+                    </VerticalStackLayout>
+                </Border>
+
+            </Grid>
+
+        </VerticalStackLayout>
+        </Grid>
+    </ScrollView>
+
+</ContentPage>
